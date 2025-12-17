@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation Transition Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Calibri', 'Arial', 'Helvetica', sans-serif;
+            /* Page background changed to a soft light grey-blue */
+            background-color: #e2e8f0; 
+        }
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 180px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1),
+                        0 4px 6px -2px rgba(0,0,0,0.05);
+            border-radius: 1rem;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8 min-h-screen flex justify-center items-start">
+<div class="w-full max-w-5xl bg-white shadow-xl rounded-2xl p-6 md:p-10">
+
+<header class="text-center mb-10">
+    <h1 class="text-4xl font-extrabold text-gray-800">
+        Transition & Flow Flashcards
+    </h1>
+</header>
+
+<div id="message-box"
+     class="fixed top-4 right-4 bg-green-500 text-white px-5 py-3 rounded-xl shadow-lg
+            transition-all duration-300 opacity-0 transform -translate-y-5 z-50">
+    Phrase copied!
+</div>
+
+<div id="flashcards-grid"
+     class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+<footer class="mt-12 pt-6 border-t text-center text-sm text-gray-400">
+    <p>Practice professional transitions between topics using English paraphrases.</p>
+</footer>
+
+</div>
+
+<script>
+const phrases = [
+    { english: "Moving forward, let’s consider...", paraphrase: "Next, let's look at..." },
+    { english: "Now that we’ve discussed X, let’s explore Y...", paraphrase: "Since we finished X, let's talk about Y..." },
+    { english: "Transitioning to our next point, we find...", paraphrase: "Moving on to the next thing..." },
+    { english: "Following this line of thought...", paraphrase: "Continuing with this idea..." },
+    { english: "To bridge this with our next topic...", paraphrase: "To connect this to the next part..." },
+    { english: "In the same vein, let’s look at...", paraphrase: "Similarly, let's look at..." },
+    { english: "Expanding the scope of our discussion, let’s move to...", paraphrase: "To look at the bigger picture..." },
+    { english: "It brings us neatly to our next point...", paraphrase: "This leads us naturally to..." },
+    { english: "Shifting gears, let’s examine...", paraphrase: "Changing the topic slightly..." },
+    { english: "Steering our discussion in a new direction, let’s delve into...", paraphrase: "Going in a different direction now..." },
+    { english: "Drawing a parallel to our previous point...", paraphrase: "Just like what we said before..." },
+    { english: "With this in mind, let’s proceed to...", paraphrase: "Keeping that in mind, let's move to..." }
+];
+
+// Pastel color palette
+const colors = [
+    ['bg-blue-100','text-blue-800','bg-blue-50','text-blue-700'],
+    ['bg-purple-100','text-purple-800','bg-purple-50','text-purple-700'],
+    ['bg-green-100','text-green-800','bg-green-50','text-green-700'],
+    ['bg-rose-100','text-rose-800','bg-rose-50','text-rose-700'],
+    ['bg-amber-100','text-amber-800','bg-amber-50','text-amber-700'],
+    ['bg-teal-100','text-teal-800','bg-teal-50','text-teal-700']
+];
+
+const grid = document.getElementById('flashcards-grid');
+const messageBox = document.getElementById('message-box');
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text);
+    messageBox.classList.remove('opacity-0','-translate-y-5');
+    setTimeout(() => {
+        messageBox.classList.add('opacity-0','-translate-y-5');
+    }, 1500);
+}
+
+phrases.forEach((p, i) => {
+    const [fBg,fTx,bBg,bTx] = colors[i % colors.length];
+
+    const card = document.createElement('div');
+    card.className = 'flip-card';
+    card.dataset.copy = p.english;
+
+    card.onclick = () => {
+        card.classList.toggle('flipped');
+        copyToClipboard(p.english);
+    };
+
+    card.innerHTML = `
+        <div class="flip-card-inner">
+            <div class="flip-card-front ${fBg} ${fTx} font-bold text-2xl border-4 border-white">
+                <div>
+                    <div class="text-xs font-light mb-1 opacity-70">ORIGINAL</div>
+                    ${p.english}
+                </div>
+            </div>
+            <div class="flip-card-back ${bBg} ${bTx} font-semibold text-2xl border-4 border-white">
+                <div>
+                    <div class="text-xs font-light mb-1 text-gray-400">PARAPHRASE</div>
+                    ${p.paraphrase}
+                </div>
+            </div>
+        </div>
+    `;
+    grid.appendChild(card);
+});
+</script>
+</body>
+</html>
